@@ -1,0 +1,27 @@
+[package]
+name = "oxidepaint"
+version = "0.1.0"
+edition = "2024"
+description = "A faithful replica of the classic late-90s Paint for macOS"
+license = "MIT"
+repository = "https://github.com/carp3/OxidePaint"
+rust-version = "1.88"
+
+[dependencies]
+block2 = "0.6.2"
+objc2 = "0.6.5"
+objc2-app-kit = "0.3.2"
+objc2-core-foundation = "0.3.2"
+objc2-core-graphics = "0.3.2"
+objc2-core-text = "0.3.2"
+objc2-foundation = "0.3.2"
+objc2-quartz-core = "0.3.2"
+skrifa = "0.50.0"
+unicode-segmentation = "1.14.0"
+
+[profile.dev]
+opt-level = 1
+
+[profile.release]
+# Stripped libraries from older Rust versions are misaligned, and recent macOS versions refuse to load them.
+strip = false
