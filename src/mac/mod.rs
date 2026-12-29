@@ -248,10 +248,10 @@ impl Host {
                         self.next(true)?
                     }
                 };
-                if e.r#type() == NSEventType::KeyDown {
-                    if let Some(ev) = self.type_key(&e) {
-                        return Some(ev);
-                    }
+                if e.r#type() == NSEventType::KeyDown
+                    && let Some(ev) = self.type_key(&e)
+                {
+                    return Some(ev);
                 }
                 let ev = event::translate(self.mtm, &e, &mut self.alt_armed);
                 // AppKit still activates the app and focuses the window on a click.
@@ -362,10 +362,10 @@ impl Host {
                 self.main.ns.makeKeyAndOrderFront(None);
             }
             Note::Open(v) => {
-                if let Some(p) = v.first() {
-                    if self.confirm_discard() {
-                        self.open_path(p);
-                    }
+                if let Some(p) = v.first()
+                    && self.confirm_discard()
+                {
+                    self.open_path(p);
                 }
             }
         }
@@ -393,7 +393,7 @@ impl Host {
         if self.focus && self.modals == 0 {
             self.update_cursor(e);
         }
-        if self.ticks % 20 == 0 {
+        if self.ticks.is_multiple_of(20) {
             self.look_at_clipboard();
             self.save_settings();
         }
@@ -565,11 +565,11 @@ impl Host {
             Req::ToggleZoom => self.toggle_zoom(),
             Req::TearOff(p) => self.drag_panel(p, e),
             Req::Combo(which, r) => {
-                if let Some(Target::Panel(p)) = from {
-                    if let Some(w) = self.panels.iter().find(|q| q.0 == p).map(|q| q.1.rect()) {
-                        let o = App::panel_origin(p);
-                        self.drop_list(which, r.offset(w.x + o.0, w.y + o.1));
-                    }
+                if let Some(Target::Panel(p)) = from
+                    && let Some(w) = self.panels.iter().find(|q| q.0 == p).map(|q| q.1.rect())
+                {
+                    let o = App::panel_origin(p);
+                    self.drop_list(which, r.offset(w.x + o.0, w.y + o.1));
                 }
             }
         }
@@ -634,10 +634,10 @@ impl Host {
         self.app.hint = None;
         self.dirty = true;
         if c == id::PASTE && self.app.text.is_some() {
-            if let (Some(s), limit) = (pictures::clip_text(), self.app.doc.h) {
-                if let Some(t) = &mut self.app.text {
-                    t.insert(&s.replace("\r\n", "\n").replace('\r', "\n"), limit);
-                }
+            if let (Some(s), limit) = (pictures::clip_text(), self.app.doc.h)
+                && let Some(t) = &mut self.app.text
+            {
+                t.insert(&s.replace("\r\n", "\n").replace('\r', "\n"), limit);
             }
             return;
         }
@@ -653,10 +653,10 @@ impl Host {
                 }
             }
             id::OPEN => {
-                if self.confirm_discard() {
-                    if let Some(p) = self.ask_open("Open") {
-                        self.open_path(&p);
-                    }
+                if self.confirm_discard()
+                    && let Some(p) = self.ask_open("Open")
+                {
+                    self.open_path(&p);
                 }
             }
             id::SAVE => {
@@ -666,10 +666,10 @@ impl Host {
                 self.save(true);
             }
             57616..=57619 => {
-                if let Some(p) = self.app.recent.get((c - id::RECENT) as usize).cloned() {
-                    if self.confirm_discard() {
-                        self.open_path(&p);
-                    }
+                if let Some(p) = self.app.recent.get((c - id::RECENT) as usize).cloned()
+                    && self.confirm_discard()
+                {
+                    self.open_path(&p);
                 }
             }
             id::PRINT => self.print(),

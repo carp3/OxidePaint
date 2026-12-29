@@ -202,5 +202,9 @@ fn average(b: &Bitmap, sx: i32, sy: i32, x: i32, y: i32, step: f64) -> u32 {
             n += 1;
         }
     }
-    if n == 0 { WINDOW } else { ((r / n) << 16) | ((g / n) << 8) | (bl / n) }
+    let mean = |sum: u32| sum.checked_div(n);
+    match (mean(r), mean(g), mean(bl)) {
+        (Some(r), Some(g), Some(b)) => r << 16 | g << 8 | b,
+        _ => WINDOW,
+    }
 }

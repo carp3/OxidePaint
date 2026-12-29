@@ -764,10 +764,8 @@ impl App {
 
     fn draw_polygon(&self, d: &mut Bitmap, v: &[Pt], close: bool) {
         let (pen, fill) = self.shape_inks();
-        if close {
-            if let Some(c) = fill {
-                fill_polygon(v, |x, y| d.put(x, y, c));
-            }
+        if close && let Some(c) = fill {
+            fill_polygon(v, |x, y| d.put(x, y, c));
         }
         // While it is being laid out an unoutlined polygon still shows its edges.
         let (w, c) = pen.unwrap_or((1, self.inks().0));
@@ -1115,10 +1113,10 @@ impl App {
     }
 
     pub fn tools_up(&mut self, x: i32, y: i32) {
-        if let Drag::ToolButton(i) = std::mem::replace(&mut self.drag, Drag::None) {
-            if tool_at(x, y) == Some(i) {
-                self.set_tool(TOOLS[i].0);
-            }
+        if let Drag::ToolButton(i) = std::mem::replace(&mut self.drag, Drag::None)
+            && tool_at(x, y) == Some(i)
+        {
+            self.set_tool(TOOLS[i].0);
         }
     }
 
@@ -1186,11 +1184,9 @@ impl App {
         let left = self.btn == Btn::Left;
         if let Some(t) = &self.text {
             let r = self.view_rect(t.rect);
-            if left {
-                if let Some(h) = Self::handle_at(r, x, y) {
-                    self.drag = Drag::SizeText(h, t.rect);
-                    return None;
-                }
+            if left && let Some(h) = Self::handle_at(r, x, y) {
+                self.drag = Drag::SizeText(h, t.rect);
+                return None;
             }
             if r.contains(x, y) {
                 if !left {
@@ -1209,11 +1205,9 @@ impl App {
         }
         if let Some(s) = &self.sel {
             let r = self.view_rect(s.rect);
-            if left {
-                if let Some(h) = Self::handle_at(r, x, y) {
-                    self.drag = Drag::SizeSel(h, s.rect);
-                    return None;
-                }
+            if left && let Some(h) = Self::handle_at(r, x, y) {
+                self.drag = Drag::SizeSel(h, s.rect);
+                return None;
             }
             if r.contains(x, y) {
                 if !left {
@@ -1225,11 +1219,12 @@ impl App {
                 return None;
             }
             self.drop_sel();
-        } else if left && self.pending == Pending::None {
-            if let Some(h @ (5 | 6 | 10)) = Self::handle_at(self.canvas_view(), x, y) {
-                self.drag = Drag::SizeCanvas(h, self.doc.w, self.doc.h);
-                return None;
-            }
+        } else if left
+            && self.pending == Pending::None
+            && let Some(h @ (5 | 6 | 10)) = Self::handle_at(self.canvas_view(), x, y)
+        {
+            self.drag = Drag::SizeCanvas(h, self.doc.w, self.doc.h);
+            return None;
         }
         if !self.canvas_view().contains(x, y) && self.pending == Pending::None {
             return None;
@@ -1343,10 +1338,10 @@ impl App {
             }
             Drag::SizeSel(h, r0) => {
                 self.cur = p;
-                if let Some(s) = &mut self.sel {
-                    if s.img.is_none() {
-                        s.rect = size_rect(r0, h, p);
-                    }
+                if let Some(s) = &mut self.sel
+                    && s.img.is_none()
+                {
+                    s.rect = size_rect(r0, h, p);
                 }
             }
             Drag::MoveText(g) => {
@@ -1507,11 +1502,11 @@ impl App {
     /// Called about 18 times a second, like the original's timer. True if a repaint is due.
     pub fn tick(&mut self) -> bool {
         self.hover.1 += 1;
-        if let Some(t) = &mut self.text {
-            if self.hover.1 % 10 == 0 {
-                t.blink = !t.blink;
-                return true;
-            }
+        if let Some(t) = &mut self.text
+            && self.hover.1.is_multiple_of(10)
+        {
+            t.blink = !t.blink;
+            return true;
         }
         match self.drag {
             Drag::Stroke if self.tool == Tool::Airbrush => {

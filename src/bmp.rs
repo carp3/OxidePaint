@@ -215,7 +215,7 @@ pub fn decode_dib(d: &[u8], bits_at: Option<usize>) -> Option<Bitmap> {
             };
             while let Some(&[n, v]) = data.get(p..p + 2).and_then(|s| <&[u8; 2]>::try_from(s).ok()) {
                 p += 2;
-                let nib = |b: u8, i: usize| if comp == 1 { b } else if i % 2 == 0 { b >> 4 } else { b & 15 } as usize;
+                let nib = |b: u8, i: usize| if comp == 1 { b } else if i.is_multiple_of(2) { b >> 4 } else { b & 15 } as usize;
                 match (n, v) {
                     (0, 0) => (x, y) = (0, y + 1),
                     (0, 1) => break,

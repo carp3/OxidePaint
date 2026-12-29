@@ -211,9 +211,9 @@ impl Shaper for CoreText {
                 let from = if k == 0 { lo.min(i) } else { i };
                 let (Some(&a), Some(&b)) = (units.get(from), units.get(to - 1)) else { continue };
                 let step = (x1.max(x0) - x0) / (b + 1 - a) as f64;
-                for c in a..=b {
-                    let j = if back { b - c } else { c - a } as f64;
-                    out.cells[c] = ((x0 + step * j).round() as i32, (x0 + step * (j + 1.0)).round() as i32, back);
+                for (k, cell) in out.cells[a..=b].iter_mut().enumerate() {
+                    let j = if back { b - a - k } else { k } as f64;
+                    *cell = ((x0 + step * j).round() as i32, (x0 + step * (j + 1.0)).round() as i32, back);
                 }
             }
             out.width = out.width.max(right.round() as i32);

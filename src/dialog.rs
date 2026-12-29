@@ -738,7 +738,7 @@ impl Dialog {
     /// 50 ms heartbeat; true when the caret blinked.
     pub fn tick(&mut self) -> bool {
         self.ticks += 1;
-        if self.ticks % 10 == 0 {
+        if self.ticks.is_multiple_of(10) {
             self.blink = !self.blink;
             return true;
         }

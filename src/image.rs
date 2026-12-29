@@ -404,7 +404,7 @@ pub fn fill_polygon(pts: &[Pt], mut f: impl FnMut(i32, i32)) {
             }
         }
         xs.sort_by(f64::total_cmp);
-        for s in xs.chunks_exact(2) {
+        for s in xs.as_chunks::<2>().0 {
             for x in s[0].ceil() as i32..=s[1].floor() as i32 {
                 f(x, y);
             }

@@ -487,7 +487,7 @@ pub fn builtin() -> Assets {
 
     let arrow_pic = |k: usize| {
         let mut s = blank(32, 32, None);
-        let horizontal = k % 2 == 0;
+        let horizontal = k.is_multiple_of(2);
         for i in 0..20 {
             let (x, y) = if horizontal { (6 + i, 4) } else { (27, 6 + i) };
             set(&mut s, x, y, Some(0xFF0000));

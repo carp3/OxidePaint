@@ -72,10 +72,11 @@ pub fn load(text: &str, app: &mut App) -> Option<Placement> {
         let nums = || v.split(',').map(|n| n.trim().parse::<i32>().ok()).collect::<Option<Vec<_>>>();
         match k {
             "window" => {
-                if let Some([x, y, w, h]) = nums().as_deref() {
-                    if (100..20000).contains(w) && (100..20000).contains(h) {
-                        at = Some(Rect::new(*x, *y, *w, *h));
-                    }
+                if let Some([x, y, w, h]) = nums().as_deref()
+                    && (100..20000).contains(w)
+                    && (100..20000).contains(h)
+                {
+                    at = Some(Rect::new(*x, *y, *w, *h));
                 }
             }
             "maximized" => maximized = on,
@@ -90,20 +91,21 @@ pub fn load(text: &str, app: &mut App) -> Option<Placement> {
             "colors_top" => app.colors_top = on,
             "units" => app.units = v.parse().unwrap_or(2).min(2),
             "picture" => {
-                if let Some([w, h]) = nums().as_deref() {
-                    if (1..=8192).contains(w) && (1..=8192).contains(h) {
-                        app.new_size = (*w, *h);
-                    }
+                if let Some([w, h]) = nums().as_deref()
+                    && (1..=8192).contains(w)
+                    && (1..=8192).contains(h)
+                {
+                    app.new_size = (*w, *h);
                 }
             }
             "font" => {
                 let p: Vec<&str> = v.splitn(5, ',').collect();
-                if let [size, b, i, u, name] = p[..] {
-                    if let Some(size) = size.parse().ok().filter(|s| (1..=500).contains(s)) {
-                        let f = &mut app.font_spec;
-                        (f.size, f.bold, f.italic, f.underline) = (size, b == "1", i == "1", u == "1");
-                        f.name = unescape(name);
-                    }
+                if let [size, b, i, u, name] = p[..]
+                    && let Some(size) = size.parse().ok().filter(|s| (1..=500).contains(s))
+                {
+                    let f = &mut app.font_spec;
+                    (f.size, f.bold, f.italic, f.underline) = (size, b == "1", i == "1", u == "1");
+                    f.name = unescape(name);
                 }
             }
             "smooth" => app.font_spec.smooth = on,

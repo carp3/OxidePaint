@@ -534,10 +534,11 @@ impl Host {
                 }
                 What::Down(..) => in_list = true,
                 What::Up(_) => {
-                    if !std::mem::take(&mut in_bar) && in_list {
-                        if let Some(i) = l.hit(x, y) {
-                            break Some(i);
-                        }
+                    if !std::mem::take(&mut in_bar)
+                        && in_list
+                        && let Some(i) = l.hit(x, y)
+                    {
+                        break Some(i);
                     }
                 }
                 What::Wheel(_, dy) => l.scroll(if *dy > 0.0 {
